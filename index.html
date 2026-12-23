@@ -22,12 +22,13 @@ h1,h2,p{margin:0}
 h1{font-size:min(16vw,72px,8.6dvh);letter-spacing:-.05em;transform:rotate(-5deg);color:white;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 7px var(--ink);line-height:1.15}
 h1 span{color:var(--sun)}
 .sub{transform:rotate(3deg);background:var(--ink);color:white;padding:4px 19px;display:inline-block;letter-spacing:4px;margin-top:9px}
-.paper{padding:8px;border-radius:24px;box-shadow:0 6px}
+.paper{border:5px solid #111;padding:8px;border-radius:24px;box-shadow:0 6px}
 .hero{transform:rotate(3deg);margin:6px;position:relative}
 .hero .tag{position:absolute;bottom:10%;left:-12px;transform:rotate(-12deg);font-size:22px}
 .art{overflow:hidden;border-radius:15px;background:#ffe996;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
-.art svg{display:block;width:100%;height:min(26dvh,233px)}
-.hero svg{height:min(29dvh,252px)}
+.art svg,.art img{display:block;width:100%;height:min(26dvh,233px)}
+.art img{object-fit:cover;object-position:center 30%}
+.hero svg,.hero img{height:min(29dvh,252px)}
 .primary,.secondary{width:96%;align-self:center;min-height:clamp(48px,8dvh,68px);font-size:24px;background:var(--sun);box-shadow:inset 0 -6px #e298284d,0 5px var(--ink)}
 .secondary{background:white;font-size:20px;min-height:clamp(48px,7dvh,60px);box-shadow:0 4px}
 p{font-size:16px}
@@ -67,7 +68,7 @@ i{position:fixed;width:9px;height:15px;pointer-events:none;top:42%;left:50%}
 @keyframes shake{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
 @keyframes rise{to{transform:translateY(-70px);opacity:0}}
 @keyframes slide{from{transform:translateX(35px);opacity:.3}}
-@media(max-height:740px){.art svg,.hero svg{height:21dvh}section{gap:5px}#message{font-size:14px;min-height:35px}.stats{padding:4px 10px}}
+@media(max-height:740px){.art svg,.hero svg,.art img,.hero img{height:21dvh}section{gap:5px}#message{font-size:14px;min-height:35px}.stats{padding:4px 10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <main>
@@ -144,7 +145,23 @@ function puzzle(q,r,pool=bank){
 const judge=(answer,values)=>answer.map((c,i)=>c===values[i])
 const points=(level,ms,combo)=>Math.round((100+Math.max(0,100-ms/100)+Math.min(100,combo*10))*(level+1)/2)
 const ink='#231d38',white='#fffdf6',orange='#ff993f',pink='#ff98a4',yellow='#ffdb38',blue='#76dbff',green='#85da78'
+const scenes=new Set(fallback.map(q=>q.scene))
+const ART='https://cdn.jsdelivr.net/gh/t1ina2003/261224_Meme_Guess_TW@9aca41e3659af7ce88fc8251e41ccc4d65f275c6/assets/'
 function scene(name){
+ if(!scenes.has(name))name='cat_table'
+ return `<img class="actor" src="${ART}${name}.webp" alt="" onerror="this.outerHTML=svgScene('${name}')">`
+}
+window.addEventListener('load',()=>{
+ const preload=()=>{
+  for(const name of scenes){
+   const img=new Image()
+   img.src=`${ART}${name}.webp`
+  }
+ }
+ if(window.requestIdleCallback)window.requestIdleCallback(preload,{timeout:2000})
+ else setTimeout(preload,0)
+})
+function svgScene(name){
  const path=(d,f='none')=>`<path d="${d}" fill="${f}"/>`
  const oval=(x,y,w,h,f=ink,s=ink)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${f}" stroke="${s}"/>`
  const box=(x,y,w,h,f,r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`
