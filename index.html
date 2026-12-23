@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梗圖猜字王：這句我看過</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#231d38;--sun:#ffdb38;--pink:#ff5983;color:var(--ink);font:900 18px/1.3 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+body{overflow-x:clip;margin:0;background:radial-gradient(#15488520 1.5px,transparent 2px) 0 0/15px 15px,linear-gradient(155deg,#77f7cd,#52d6ff 55%,#8786ff);min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+main{width:min(100%,444px);height:min(100dvh,890px);padding:10px 17px 16px;display:flex;flex-direction:column;text-align:center}
+[hidden]{display:none!important}
+header,.row,.stats{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button,.paper,.tag,.track{border:3px solid var(--ink);border-radius:16px;background:white;box-shadow:0 4px var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-width:48px;min-height:48px;padding:0 8px;user-select:none}
+button:active{translate:0 3px;box-shadow:none}
+button:disabled{opacity:.55;cursor:default}
+button svg,.tag svg{width:25px;height:25px;vertical-align:middle;margin:-3px 5px 0 0}
+#sound{border-radius:50%;padding:0}#sound svg{margin:0}
+.tag{transform:rotate(-4deg);display:inline-block;background:var(--sun);padding:5px 14px;box-shadow:0 3px;border-radius:10px;font-size:16px}
+section{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;gap:7px}
+h1,h2,p{margin:0}
+h1{font-size:min(16vw,72px,8.6dvh);letter-spacing:-.05em;transform:rotate(-5deg);color:white;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 7px var(--ink);line-height:1.15}
+h1 span{color:var(--sun)}
+.sub{transform:rotate(3deg);background:var(--ink);color:white;padding:4px 19px;display:inline-block;letter-spacing:4px;margin-top:9px}
+.paper{padding:8px;border-radius:24px;box-shadow:0 6px}
+.hero{transform:rotate(3deg);margin:6px;position:relative}
+.hero .tag{position:absolute;bottom:10%;left:-12px;transform:rotate(-12deg);font-size:22px}
+.art{overflow:hidden;border-radius:15px;background:#ffe996;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+.art svg{display:block;width:100%;height:min(26dvh,233px)}
+.hero svg{height:min(29dvh,252px)}
+.primary,.secondary{width:96%;align-self:center;min-height:clamp(48px,8dvh,68px);font-size:24px;background:var(--sun);box-shadow:inset 0 -6px #e298284d,0 5px var(--ink)}
+.secondary{background:white;font-size:20px;min-height:clamp(48px,7dvh,60px);box-shadow:0 4px}
+p{font-size:16px}
+#timer{flex:1;display:flex;align-items:center;gap:9px;font-size:22px}
+.track{flex:1;height:22px;overflow:hidden;box-shadow:none}
+#bar{height:100%;background:var(--sun);transform-origin:left}
+.urgent{color:#b40029}.urgent #bar{background:#ff2858;animation:pulse .45s infinite alternate}
+.stats{font-size:15px;background:var(--ink);color:white;padding:9px 14px;border-radius:14px}
+.stats b{color:var(--sun);font-size:21px}
+#card{position:relative}
+#level{position:absolute;top:-7px;left:-7px}
+#quote{display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;min-height:106px;padding:6px 0;gap:2px;font-size:30px;-webkit-text-stroke:.7px}
+.slot{border-radius:10px;background:#eeeaff;border-style:dashed;box-shadow:none;padding:0}
+.filled{background:var(--sun);border-style:solid}
+#tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px}
+#tiles button{font-size:28px;min-height:clamp(48px,7.2dvh,64px);border-radius:13px}
+.used{visibility:hidden}
+.row button{flex:1;font-size:16px}
+#hint{background:var(--sun)}
+#message{min-height:41px;display:grid;place-items:center;font-size:16px}
+#result strong{font-size:52px;display:block}
+#result .paper{padding:14px}
+#result h2{font-size:34px}
+.actor{transform-origin:50% 85%;animation:breathe 2s infinite ease-in-out}
+.win .actor{animation:jump .45s 2}
+.win #quote{animation:pop .5s}
+.win .slot{background:#85f5af}
+.wrong{animation:shake .32s;background:#ff9faf}
+.bad{background:#ff6380}
+.enter{animation:slide .25s}
+.float{position:absolute;right:10px;top:30%;font-size:36px;color:var(--sun);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:rise .85s both;pointer-events:none}
+i{position:fixed;width:9px;height:15px;pointer-events:none;top:42%;left:50%}
+@keyframes breathe{50%{transform:translateY(-4px) scaleY(1.025)}}
+@keyframes jump{50%{transform:translateY(-16px) rotate(6deg)}}
+@keyframes pop{50%{transform:scale(1.09)}}
+@keyframes pulse{to{opacity:.45}}
+@keyframes shake{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+@keyframes slide{from{transform:translateX(35px);opacity:.3}}
+@media(max-height:740px){.art svg,.hero svg{height:21dvh}section{gap:5px}#message{font-size:14px;min-height:35px}.stats{padding:4px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main>
+<header><div class="tag" id="best"></div><div id="timer" hidden><div class="track"><div id="bar"></div></div><span id="seconds"></span></div><button id="sound"></button></header>
+<section id="home">
+<div><h1>梗圖<span>猜字王</span></h1><div class="sub">這句我看過！</div></div>
+<div class="hero paper"><div class="art" id="cover"></div><div class="tag">我會！</div></div>
+<p>點字牌補完台詞，連續答對拿高分！</p>
+<button class="primary" id="start">60 秒挑戰</button>
+<button class="secondary" id="daily">今日挑戰</button>
+</section>
+<section id="game" hidden>
+<div class="stats"><span>分數 <b id="score"></b></span><span>連擊 <b id="combo"></b></span><span>答對 <b id="count"></b></span></div>
+<div class="paper" id="card"><div id="picture" class="art"></div><div class="tag" id="level"></div><div id="quote"></div></div>
+<div id="message" role="status"></div><div id="tiles"></div>
+<div class="row"><button id="hint"></button><button id="skip">跳過 −5秒</button></div>
+</section>
+<section id="result" hidden>
+<h2>時間到！</h2>
+<div class="paper"><div class="art" id="portrait"></div><div class="tag" id="rank"></div><strong id="total"></strong><div id="record"></div></div>
+<button class="primary" id="again">再來一局</button>
+<button class="secondary" id="share">分享挑戰</button>
+<button id="back">回首頁</button><p id="status" role="status"></p>
+</section>
+</main>
+<script src="./phrases.js"></script>
+<script>
+'use strict'
+const fallback=[
+['cat_table','我真的會謝',[4],1,'emotion','看似道謝，其實很無奈','遇到讓人無言的事就用這句。'],
+['dog_fire','問題不大',[0,3],1,'life','狀況還在掌控中','出包時假裝淡定。'],
+['panda_shock','我看了什麼',[3,4],1,'emotion','眼前的畫面太離奇','看到荒謬畫面時的反應。'],
+['monkey_think','讓我想想',[2,3],1,'life','給我一點思考時間','還沒決定時先拖一下。'],
+['cow_worker','又要上班了',[2,3],1,'work','週一早晨的哀號','假期結束時的心聲。'],
+['frog_cry','我太難了',[2],1,'emotion','日子不好過','遇到一堆麻煩時自嘲。'],
+['bear_lie','今天也想躺平',[4,5],1,'life','只想待在床上','暫時放棄努力的宣言。'],
+['rabbit_run','先跑為敬',[1,3],2,'game','隊友有危險，自己先撤','開玩笑地宣布撤退。'],
+['pig_money','貧窮限制了想像',[0,1,6],2,'money','荷包決定眼界','看到奢華消費時自嘲。'],
+['owl_night','再滑五分鐘就睡',[2,4,6],2,'life','深夜放不下手機','熬夜前的最後一次保證。'],
+['fox_smug','一切都在計畫中',[1,4,5],2,'game','事情完全照預期發展','僥倖成功時裝高手。'],
+['penguin_cold','冷到懷疑人生',[2,3],2,'life','氣溫低到開始哲學思考','誇張地形容寒流。'],
+['duck_confuse','我是誰我在哪',[2,4,5],2,'social','突然搞不清楚狀況','跟不上話題時表示困惑。'],
+['hamster_eat','吃飽才有力氣減肥',[1,4,6,7],3,'food','先填肚子再談瘦身','替多吃一餐找理由。'],
+['turtle_slow','只要我夠慢就不會遲到',[3,4,8,9],3,'work','用速度替不準時找藉口','拿自己的拖延開玩笑。'],
+['ghost_float','我只是路過打個醬油',[2,4,7,8],3,'social','旁觀者不打算參戰','表示自己沒有要介入。']
+].map(([scene,text,blanks,level,cat,hint,note])=>({id:scene,scene,text,blanks,level,cat,hint,note}))
+const bank=Array.isArray(window.PHRASES)&&window.PHRASES.length?window.PHRASES:fallback
+function rng(seed){
+ let s=2166136261
+ for(const c of String(seed))s=Math.imul(s^c.charCodeAt(0),16777619)
+ return ()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}
+}
+function shuffle(a,r){
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function deck(seed,pool=bank){
+ const r=rng(seed),used=new Set()
+ let last
+ return count=>{
+  const eligible=pool.filter(q=>count<5?q.level===1:count<10?q.level<=2:q.level>=2)
+  const group=eligible.length?eligible:pool
+  let available=group.filter(q=>!used.has(q.id))
+  if(!available.length){group.forEach(q=>used.delete(q.id));available=group}
+  if(available.length>1)available=available.filter(q=>q!==last)
+  last=shuffle(available,r)[0];used.add(last.id);return last
+ }
+}
+function puzzle(q,r,pool=bank){
+ const chars=[...q.text],positions=[...q.blanks].sort((a,b)=>a-b),answer=positions.map(i=>chars[i])
+ const others=[...new Set(pool.filter(x=>x.id!==q.id).flatMap(x=>[...x.text]))].filter(c=>/^[\p{L}\p{N}]$/u.test(c)&&!answer.includes(c))
+ return {chars,positions,answer,tiles:shuffle(answer.concat(shuffle(others,r).slice(0,6)),r)}
+}
+const judge=(answer,values)=>answer.map((c,i)=>c===values[i])
+const points=(level,ms,combo)=>Math.round((100+Math.max(0,100-ms/100)+Math.min(100,combo*10))*(level+1)/2)
+const ink='#231d38',white='#fffdf6',orange='#ff993f',pink='#ff98a4',yellow='#ffdb38',blue='#76dbff',green='#85da78'
+function scene(name){
+ const path=(d,f='none')=>`<path d="${d}" fill="${f}"/>`
+ const oval=(x,y,w,h,f=ink,s=ink)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${f}" stroke="${s}"/>`
+ const box=(x,y,w,h,f,r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`
+ const mark=(x,y,t,size=36,f=white)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="1000" fill="${f}" paint-order="stroke">${t}</text>`
+ const pair=a=>a+`<g transform="translate(320 0) scale(-1 1)">${a}</g>`
+ const cheeks=pair(oval(113,117,11,5,pink,'none'))
+ const eyes=pair(oval(130,98,6,9)+oval(132,94,2,3,white,'none'))
+ const wow=pair(oval(131,98,17,19,white)+oval(134,97,4,5))
+ const shut=pair(path('M116 103q13 -15 27 0'))
+ const head=(f,w=76)=>oval(160,102,w,58,f)
+ const body=f=>oval(160,174,60,50,f)
+ const ears=f=>pair(oval(106,56,22,22,f)+oval(106,56,10,10,pink,'none'))
+ const grin=path('M145 117q15 18 30 0')
+ const star=path('M48 50l5 16 16 6-16 5-5 17-6-17-15-5 15-6Z',white)
+ const paw=(x,y,f)=>oval(x,y,19,16,f)
+ const lines=path('M12 65l64 8M30 95h31M5 126l69-7')
+ let a,bg='#ffdc71',back=pair(star),front=''
+ switch(name){
+ case 'dog_fire':
+ bg='#ffb883'
+ a=body('#db8953')+head('#ffd7a0')+pair(path('M115 53Q73 21 65 108Q70 140 96 116Z','#ae6247'))+shut+oval(160,119,30,21,white)+oval(160,109,10,6)+grin+
+ oval(202,163,18,14,white)+box(134,140,66,43,blue)+oval(167,142,32,7,'#ab5e3a')+paw(132,163,'#ffd7a0')+path('M175 131q-10-7 0-14')
+ front=path('M50 188Q10 174 32 137L45 149Q36 125 60 107Q57 128 76 146Q96 185 50 188Z','#ff5834')+path('M53 182q-15-4 2-27q20 25-2 27',yellow)
+ break
+ case 'panda_shock':
+ bg='#beacff';back=pair(lines)+mark(250,79,'!!',50)
+ a=body(ink)+ears(ink)+head(white,81)+pair(oval(130,101,26,31))+wow+oval(160,121,6,4)+oval(160,142,12,13,pink)+pair(paw(98,144,white))+path('M185 46v22m12-17v20m12-13v17')
+ break
+ case 'monkey_think':
+ bg='#95ebbb';back=star+mark(253,88,'?',55)
+ a=body('#a36c48')+pair(oval(84,103,28,26,'#ffc08e'))+head('#a36c48')+path('M160 78C112 34 78 112 120 140Q160 168 200 140C242 112 208 34 160 78Z','#ffdcaa')+eyes+path('M109 85l27-7m39 4l28 9M145 130l25-6')+path('M131 186Q107 164 140 143L172 134Q192 143 163 156L159 186Z','#ffc08e')
+ break
+ case 'cow_worker':
+ bg='#9ddafe';back=box(12,32,59,75,white)+path('M23 52h38M23 68h29M23 84h22')
+ a=body(white)+path('M150 151l-6 39 16 15 16-15-6-39',pink)+pair(path('M128 60Q80 64 89 21Q99 40 130 39Z',yellow)+oval(85,84,27,14,ink))+head(white)+path('M130 50Q164 83 87 106Q84 65 130 50',ink)+pair(path('M114 101h28m-20 8h11'))+oval(160,133,43,23,pink)+pair(oval(144,130,3,5))
+ front=box(194,135,110,65,'#b7bdd9')+oval(249,164,9,9,white)
+ break
+ case 'frog_cry':
+ bg='#89ceff';back=pair(path('M30 30l-9 23m42 25-10 24M30 119l-9 23'))
+ a=body(green)+head(green,84)+pair(oval(122,66,35,35,green)+oval(122,66,24,23,white)+path('M106 68l28-4')+path('M108 77Q100 135 81 194H116L131 78Z',blue))+path('M131 130Q160 90 189 130Z',ink)
+ front=oval(160,196,139,14,blue)
+ break
+ case 'bear_lie':
+ bg='#f7b5d8';back=mark(32,81,'Z',43)+mark(73,47,'z',27)
+ a=box(22,131,272,59,white,26)+oval(197,142,92,43,'#bc8059')+oval(69,92,18,18,'#bc8059')+oval(161,85,18,18,'#bc8059')+oval(115,129,65,48,'#d49560')+path('M78 122q10 11 21 0m34 0q10 11 21 0')+oval(115,148,25,18,'#ffdfb7')+oval(115,140,8,4)+paw(188,154,'#bc8059')
+ front=box(0,180,320,39,'#ad8aff')
+ break
+ case 'rabbit_run':
+ bg='#ffac8f';back=lines+path('M239 33l65-13m-45 35 43-5')
+ a=path('M140 144L66 178Q49 194 85 198L161 177L227 198Q263 192 238 171L195 146',white)+body(white)+path('M129 84C-15 24 103-12 155 64C95-16 189-4 188 77Z',white)+path('M96 36l43 34m15-42 18 36',pink)+head(white,69)+path('M128 86l25 15-23 7m66-22-20 15 23 7')+oval(166,126,12,9,pink)+paw(229,145,white)+paw(93,147,white)
+ front=path('M94 145L31 136 9 158 106 162Z','#ff5078')
+ break
+ case 'pig_money':
+ bg='#91ebcc'
+ a=body(pink)+pair(path('M92 82Q59 8 132 47Z',pink))+head('#ffb4bc')+eyes+oval(160,119,32,20,pink)+pair(oval(149,118,3,6))+oval(160,172,41,41,yellow)+mark(145,188,'$',43,ink)+pair(paw(111,166,pink))
+ front=box(247,170,58,14,yellow)+box(244,155,58,14,yellow)
+ break
+ case 'owl_night':
+ bg='#514c93';back=path('M50 20Q35 68 80 64Q32 106 18 52Q17 25 50 20',yellow)+path('M267 27l5 15 15 5-15 5-5 15-5-15-15-5 15-5Z',white)
+ a=body('#966148')+path('M85 38L128 57Q160 48 192 57L235 38Q259 163 160 169Q61 163 85 38','#ba825b')+pair(oval(126,101,36,39,white)+oval(126,101,18,22)+oval(121,94,5,6,white,'none')+path('M112 148h24'))+path('M146 123h28l-14 18Z',yellow)
+ front=box(80,157,160,63,'#8b9fc6')+oval(160,184,11,10,yellow)
+ break
+ case 'fox_smug':
+ bg='#ffcca1'
+ a=path('M180 194Q266 179 271 82Q331 184 216 201Z',orange)+body(orange)+path('M84 26L142 60H178L236 26L231 93L251 120L160 170L69 120L89 93Z',orange)+path('M70 120Q129 113 160 144Q194 113 250 120L160 171Z',white)+path('M109 88l32 16-24 2m63-4 30-17M161 145q19 4 30-12')+oval(160,134,9,6)
+ break
+ case 'penguin_cold':
+ bg='#acf3ff';back=pair(path('M66 79l-11 14 13 12-13 12 11 13M40 44v36M24 53l32 18M24 71l32-18'))
+ a=oval(160,132,76,96,'#383755')+oval(160,128,60,72,white)+path('M115 95l27 10-26 7m89-17-27 10 26 7')+path('M140 125l20-11 20 11-20 12Z',orange)+box(88,145,144,25,'#ff5578')+box(174,157,29,47,'#ff5578')+box(89,55,142,24,blue)+oval(160,29,15,15,white)
+ front=oval(160,213,183,19,white)
+ break
+ case 'duck_confuse':
+ bg='#9be3ff';back=mark(24,91,'?',55)+mark(250,68,'?',42)
+ a=body(yellow)+head(yellow,69)+path('M145 45q-28-38 12-16q30-29 16 16',yellow)+pair(oval(130,97,14,19,white)+oval(126,93,4,5))+path('M108 127Q160 97 212 127Q224 154 160 153Q96 154 108 127Z',orange)+path('M117 133h85')
+ front=path('M0 182Q40 161 80 182T160 182T240 182T320 182V220H0',blue)
+ break
+ case 'hamster_eat':
+ bg='#ffbdc3'
+ a=body(white)+ears(orange)+head('#ffc27f',89)+oval(160,131,86,39,white)+eyes+cheeks+oval(160,110,6,4,pink)+path('M146 120h28v18h-28Z',white)+oval(160,165,37,36,'#d99550')+oval(150,151,4,4)+oval(172,172,4,4)+oval(147,178,3,3)+pair(paw(113,161,white))
+ break
+ case 'turtle_slow':
+ bg='#bbefac';back=oval(62,52,34,34,white)+path('M62 30v23l16 8M10 119h34M18 140h22')
+ a=pair(oval(104,173,25,17,green))+path('M51 159Q58 52 135 55Q210 57 219 159Z','#52b789')+path('M99 100l35-24 35 24-12 40h-47ZM99 100l-27-7m97 7 28-9m-87 49-15 18m62-18 17 18')+box(46,149,182,20,'#fbed8e')+oval(243,126,53,45,green)+oval(259,114,5,7)+path('M252 138q14 13 37-4')
+ front=path('M0 191H320')
+ break
+ case 'ghost_float':
+ bg='#aa98ff';back=pair(star)+oval(160,189,70,9,'#7966bf','none')
+ a=path('M92 103C83 2 237 2 228 103Q289 60 267 119L234 141L239 171Q214 144 191 171Q162 143 136 171Q106 143 81 171L86 141Q29 114 51 88Z',white)+eyes+cheeks+oval(160,123,10,13,ink)
+ break
+ case "cat_table":
+ default:
+ back=pair(star+path('M80 29l12 16M45 113l24-5M17 143l44-12'))+mark(248,132,'!',50)
+ a=body(orange)+path('M78 92L80 22Q83 11 133 50Q160 43 187 50Q237 11 240 22L242 92Q261 163 160 166Q59 163 78 92Z','#ffb54c')+pair(path('M93 67L94 40L115 56',pink)+path('M104 78l33 12')+oval(127,100,7,9)+path('M85 110l-22-5m24 14-23 6'))+cheeks+path('M140 119Q160 111 180 119Q176 151 160 151Q144 151 140 119Z','#fa637d')+path('M153 103h14l-7 6Z',ink)+path('M147 51v13m13-15v19m13-17v13')+path('M217 166Q216 110 244 129Q278 155 243 177Z',orange)
+ front=box(-5,170,330,47,'#d5804d')+path('M0 188H320M29 199h45m124 0h76')+path('M55 182l-21-30 32 12-1-28 30 24 29-16-3 20 31-4-16 22',yellow)+path('M81 139Q74 170 65 170Q57 192 110 183Q135 185 133 163L121 148',white)+path('M85 182v-8m19 8v-9')+paw(224,171,white)
+ }
+ return `<svg viewBox="0 0 320 210" style="background:${bg}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="${ink}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${back}<g class="actor">${a}</g>${front}</g></svg>`
+}
+const $=id=>document.getElementById(id)
+const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3" aria-hidden="true"><path d="${d}"/></svg>`
+const icons={
+ start:'M6 3l15 9-15 9Z',daily:'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M9 15l2 2 4-4',
+ share:'M12 15V2M7 7l5-5 5 5M5 11H3v10h18V11h-2',again:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+ skip:'M3 5l11 7-11 7ZM19 5v14'
+}
+for(const key in icons)$(key).insertAdjacentHTML('afterbegin',icon(icons[key]))
+function storage(key,value){
+ try{if(value===undefined)return localStorage.getItem(key);localStorage.setItem(key,value)}catch{}
+}
+let best=Number(storage('memeBest'))||0,muted=storage('memeMute')==='1',audio
+function soundIcon(){
+ $('sound').innerHTML=icon('M2 9h5l6-5v16l-6-5H2Z'+(muted?'M17 9l5 6m0-6-5 6':'M16 8q4 4 0 8m3-11q7 7 0 14'))
+ $('sound').setAttribute('aria-label',muted?'開啟音效':'靜音')
+}
+document.addEventListener('click',()=>{
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+},true)
+function play(notes,step=.08,duration=.14){
+ if(!audio||muted)return
+ notes.forEach((freq,i)=>{
+  const t=audio.currentTime+i*step,o=audio.createOscillator(),g=audio.createGain()
+  o.type='triangle';o.frequency.value=freq
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.17,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+duration)
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+duration)
+ })
+}
+$('sound').onclick=()=>{muted=!muted;storage('memeMute',+muted);soundIcon();play([680])}
+soundIcon()
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let seed,next,random,q,p,slots,buttons,filled,score,count,combo,maxCombo,hints,deadline,began,locked,active,interval,delay,lastSecond,title,mode,shown
+const shared=()=>location.hash.match(/^#seed=(\d+)$/)?.[1]
+let incoming=shared()
+function show(view){
+ for(const id of ['home','game','result'])$(id).hidden=id!==view
+ $('best').hidden=view==='game';$('timer').hidden=view!=='game'
+ $('best').innerHTML=icon('M2 6l5 5 5-8 5 8 5-5-3 12H5ZM6 21h12')+'最高分 '+best
+}
+$('cover').innerHTML=scene('cat_table')
+show('home')
+function today(){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replaceAll('-','')
+}
+function start(type){
+ mode=type
+ seed=type==='daily'?today():type==='shared'?incoming:String(crypto.getRandomValues(new Uint32Array(1))[0])
+ incoming=null
+ try{history.replaceState(null,'','#seed='+seed)}catch{location.hash='seed='+seed}
+ next=deck(seed);random=rng(seed+'-tiles')
+ score=count=combo=maxCombo=0;hints=3;active=true;lastSecond=61
+ show('game');deadline=performance.now()+60000
+ round();tick();interval=setInterval(tick,50)
+}
+$('start').onclick=()=>start(incoming?'shared':'random')
+$('daily').onclick=()=>start('daily')
+$('again').onclick=()=>start(mode==='daily'?'daily':'random')
+$('back').onclick=()=>show('home')
+window.addEventListener('hashchange',()=>{if(!active)incoming=shared()})
+function stats(){
+ for(const [key,n] of Object.entries({score,count,combo}))$(key).textContent=n
+ $('hint').textContent='提示 ×'+hints+'  −2秒'
+ $('hint').disabled=!hints||shown
+}
+function round(){
+ if(!active||!tick())return
+ q=next(count);p=puzzle(q,random);shown=locked=false;stats()
+ $('message').textContent='點字牌填空，點已填的字可退回'
+ $('level').textContent='Lv. '+q.level
+ $('picture').innerHTML=scene(q.scene)
+ $('card').className='paper enter'
+ $('quote').replaceChildren();$('tiles').replaceChildren()
+ slots=[];filled=p.answer.map(()=>null)
+ const width=$('quote').clientWidth
+ const size=Math.min(32,Math.floor((width-4)/Math.ceil(p.chars.length/2))-3)
+ $('quote').style.fontSize=Math.max(16,size)+'px'
+ p.chars.forEach((c,i)=>{
+  const k=p.positions.indexOf(i)
+  if(k<0){const span=document.createElement('span');span.textContent=c;span.style.whiteSpace='pre';$('quote').append(span);return}
+  const b=document.createElement('button');b.className='slot';b.setAttribute('aria-label','空格 '+(k+1))
+  b.onclick=()=>{if(!locked&&filled[k]!==null){undo(k);play([390])}}
+  slots.push(b);$('quote').append(b)
+ })
+ while($('quote').scrollHeight>120&&parseInt($('quote').style.fontSize)>15)$('quote').style.fontSize=parseInt($('quote').style.fontSize)-1+'px'
+ buttons=p.tiles.map((c,i)=>{
+  const b=document.createElement('button');b.textContent=c;b.onclick=()=>fill(i);$('tiles').append(b);return b
+ })
+ began=performance.now()
+}
+function undo(k){
+ buttons[filled[k]].classList.remove('used');filled[k]=null
+ slots[k].textContent='';slots[k].className='slot'
+}
+function fill(i){
+ if(locked||filled.includes(i)||!tick())return
+ const k=filled.indexOf(null),b=buttons[i],s=slots[k]
+ if(k<0)return
+ const from=b.getBoundingClientRect()
+ filled[k]=i;b.classList.add('used');s.textContent=p.tiles[i];s.classList.add('filled')
+ const to=s.getBoundingClientRect()
+ if(!reduced.matches)s.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},{transform:'none'}],130)
+ play([580,740],.035,.08)
+ if(!filled.includes(null)){
+  locked=true
+  const ms=performance.now()-began
+  const hits=judge(p.answer,filled.map(j=>p.tiles[j]))
+  if(hits.every(Boolean)){
+   count++;combo++;maxCombo=Math.max(maxCombo,combo)
+   const gain=points(q.level,ms,combo);score+=gain;stats()
+   $('card').className='paper win';floatText('+'+gain,900)
+   $('message').textContent=q.note
+   play([392,494,587,784].map(n=>n*2**(Math.min(combo-1,12)/12)))
+   if(combo>=5)navigator.vibrate?.([40,30,70])
+   confetti();delay=setTimeout(round,900)
+  }else{
+   combo=0;stats();$('card').className='paper wrong'
+   hits.forEach((hit,j)=>{if(!hit)slots[j].classList.add('bad')})
+   play([320,230,145]);if(!penalty(3))return
+   delay=setTimeout(()=>{
+    hits.forEach((hit,j)=>{if(!hit)undo(j)})
+    $('card').className='paper';locked=false
+   },390)
+  }
+ }
+}
+function floatText(text,ms=650){
+ const el=document.createElement('div');el.className='float';el.textContent=text
+ $('card').append(el);setTimeout(()=>el.remove(),ms)
+}
+function confetti(){
+ if(reduced.matches)return
+ for(let i=0;i<25;i++){
+  const el=document.createElement('i');document.body.append(el)
+  el.style.background=[pink,yellow,green,white][i%4]
+  const x=Math.random()*420-210
+  el.animate([{transform:'none'},{transform:`translate(${x*.65}px,${-Math.random()*170}px) rotate(210deg)`},{transform:`translate(${x}px,200px) rotate(480deg)`,opacity:0}],820).onfinish=()=>el.remove()
+ }
+}
+function penalty(n){deadline-=n*1000;floatText('−'+n+'秒');return tick()}
+$('hint').onclick=()=>{
+ if(locked||!hints||shown)return
+ shown=true;hints--;stats();$('message').textContent=q.hint;penalty(2)
+}
+$('skip').onclick=()=>{
+ if(locked)return
+ locked=true;combo=0;stats()
+ slots.forEach((s,k)=>{s.className='slot filled';s.textContent=p.answer[k]})
+ $('message').textContent='答案公布'
+ if(penalty(5))delay=setTimeout(round,850)
+}
+function tick(){
+ if(!active)return false
+ const remain=deadline-performance.now(),sec=Math.ceil(remain/1000)
+ if(remain<=0){finish();return false}
+ $('bar').style.transform='scaleX('+remain/60000+')'
+ if(sec!==lastSecond){
+  $('seconds').textContent=sec+'秒';$('timer').classList.toggle('urgent',sec<=5)
+  if(sec<=5)play([900],0,.18)
+  lastSecond=sec
+ }
+ return true
+}
+function finish(){
+ active=false;locked=true;clearInterval(interval);clearTimeout(delay)
+ best=Math.max(best,score);storage('memeBest',best)
+ const tier=[250,400,900,1500,2500,4000].filter(n=>score>=n).length
+ title=['梗圖小白','路人甲','吃瓜群眾','梗圖熟手','迷因獵人','梗王候補','梗圖之王'][tier]
+ $('portrait').innerHTML=scene(['frog_cry','duck_confuse','hamster_eat','cat_table','rabbit_run','fox_smug','pig_money'][tier])
+ $('rank').textContent=title;$('total').textContent=score+' 分'
+ $('record').textContent='答對 '+count+' 題　最高連擊 '+maxCombo
+ $('status').replaceChildren();show('result')
+ play([392,523,659,784,659,1047],.125,.32)
+}
+$('share').onclick=async()=>{
+ const url=location.href.split('#')[0]+'#seed='+seed
+ const text=`我在《梗圖猜字王》拿到 ${score} 分，稱號「${title}」！換你來挑戰同一組題目！`
+ try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e.name==='AbortError')return}
+ const value=text+' '+url
+ try{await navigator.clipboard.writeText(value);$('status').textContent='已複製成績與挑戰連結！'}
+ catch{
+  const input=document.createElement('input');input.value=value;$('status').replaceChildren('請手動複製 ',input);input.select()
+  try{if(document.execCommand('copy'))$('status').textContent='已複製成績與挑戰連結！'}catch{}
+ }
+}
+</script>
+</html>
